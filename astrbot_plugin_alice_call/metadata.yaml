@@ -1,0 +1,7 @@
+name: astrbot_plugin_alice_call
+display_name: Alice QQ 电话
+desc: 本人来电自动接听，支持加入已有群通话、打断、边打字边聊和独立音色。
+version: v1.0.2
+author: 蓝语
+support_platforms:
+  - aiocqhttp

@@ -1,0 +1,8 @@
+[Unit]
+Description=Keep Alice media attached to the running NapCat namespace
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=45s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

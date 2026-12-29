@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Alice media network namespace after NapCat updates
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/alice-rtc/check-network.sh
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+TimeoutStartSec=45

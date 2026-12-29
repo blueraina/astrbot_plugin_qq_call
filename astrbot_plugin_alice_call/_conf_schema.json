@@ -1,0 +1,75 @@
+{
+  "model": {
+    "description": "实时对话主模型",
+    "type": "string",
+    "default": "openai_cpa/gpt-6-luna"
+  },
+  "fallback": {
+    "description": "备用流式模型",
+    "type": "string",
+    "default": "openai_cpa/gpt-6.1-terra"
+  },
+  "stt": {
+    "description": "语音识别渠道",
+    "type": "string",
+    "default": "siliconflow_sensevoice"
+  },
+  "default_tts": {
+    "description": "未选音色时的默认配音和超时备用渠道",
+    "type": "string",
+    "default": "mimo_tts"
+  },
+  "threshold": {
+    "description": "开口检测音量阈值",
+    "type": "int",
+    "default": 230
+  },
+  "pause_ms": {
+    "description": "停顿判定时长（毫秒）",
+    "type": "int",
+    "default": 340
+  },
+  "backchannel": {
+    "description": "私聊长句中偶尔轻声应答，群聊不插话",
+    "type": "bool",
+    "default": true
+  },
+  "tts_timeout_seconds": {
+    "description": "主音色合成超时（秒）",
+    "type": "int",
+    "default": 12,
+    "slider": {
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    "hint": "每段单独计时。超过这个时间或合成报错时，本轮改用备用音色，下一轮优先尝试原音色。"
+  },
+  "backup_timeout_seconds": {
+    "description": "备用音色合成超时（秒）",
+    "type": "int",
+    "default": 8,
+    "slider": {
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    "hint": "主音色和备用音色分别计时。两者都失败时停止本轮播放。"
+  },
+  "backup_voice": {
+    "description": "MiMo 备用女声",
+    "type": "string",
+    "default": "冰糖",
+    "options": [
+      "冰糖",
+      "茉莉"
+    ],
+    "hint": "仅在备用渠道为 MiMo v2.5 时生效。冰糖偏活泼，茉莉偏知性。"
+  },
+  "tone_guard": {
+    "description": "检查异常低音和严重削波",
+    "type": "bool",
+    "default": true,
+    "hint": "对比本通电话内相同音色生成的语音，发现持续大幅降调时按合成失败处理。只检查机器人生成的音频。"
+  }
+}
