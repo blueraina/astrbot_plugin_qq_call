@@ -1,4 +1,4 @@
-load-module module-native-protocol-unix socket=/run/alice-rtc/native auth-anonymous=1
+load-module module-native-protocol-unix socket=/run/qq-call/native auth-anonymous=1
 load-module module-null-sink sink_name=koishi_rtc_qq_speaker rate=48000 channels=2
 load-module module-null-sink sink_name=koishi_rtc_qq_mic rate=48000 channels=2
 load-module module-remap-source master=koishi_rtc_qq_mic.monitor source_name=koishi_rtc_qq_mic_source channels=1

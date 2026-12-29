@@ -1,6 +1,8 @@
-# Alice QQ 电话
+# QQ 语音通话
 
-AstrBot 的 QQ 通话插件。绑定的用户可以直接给机器人打语音电话，或在已有群语音中让她加入。通话里可以插话、打字，也可以让机器人照读一段文字。
+让 AstrBot 接听指定好友的 QQ 语音电话，或按指令加入已有的群语音。机器人沿用当前会话的人格，支持随时打断、边打字边聊和逐字朗读。每个群聊和私聊都可以单独选音色。
+
+> 从 v1.0.2 升级时，请先看[迁移说明](docs/deployment.md#从-v102-迁移)。v1.1.0 使用新的插件 ID 和通话桥路径，单独更换 ZIP 不会迁移已有设置。
 
 ## 使用
 
@@ -21,7 +23,7 @@ AstrBot 的 QQ 通话插件。绑定的用户可以直接给机器人打语音�
 
 | 路径 | 内容 |
 | --- | --- |
-| [astrbot_plugin_alice_call](astrbot_plugin_alice_call/) | AstrBot 命令、接听策略、语音检测、流式对话与播放 |
+| [astrbot_plugin_qq_call](astrbot_plugin_qq_call/) | AstrBot 命令、接听策略、语音检测、流式对话与播放 |
 | [bridge](bridge/) | 为 Linux QQ 适配的 NapCat 通话桥和媒体进程源码 |
 | [deploy](deploy/) | Linux 部署参考文件，需要按实际环境检查路径与依赖 |
 | [tests](tests/) | 权限、打断、音色回退、音频检查和故障测试 |
@@ -33,7 +35,7 @@ AstrBot 的 QQ 通话插件。绑定的用户可以直接给机器人打语音�
 python3 tools/package.py
 ```
 
-生成的 `dist/astrbot_plugin_alice_call.zip` 可上传到 AstrBot。不要把整个仓库的源码压缩包当成单个插件安装。该包不含 QQ 客户端、服务端凭据和通话桥运行环境。
+生成的 `dist/astrbot_plugin_qq_call.zip` 可上传到 AstrBot。不要把整个仓库的源码压缩包当成单个插件安装。该包不含 QQ 客户端、服务端凭据和通话桥运行环境。
 
 ### 测试
 

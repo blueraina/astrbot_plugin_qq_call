@@ -9,9 +9,9 @@ from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
-BASE = Path("/opt/alice-rtc/pulse/usr")
+BASE = Path("/opt/qq-call/pulse/usr")
 LIB = BASE / "lib/x86_64-linux-gnu"
-SOCKET = Path("/run/alice-rtc/native")
+SOCKET = Path("/run/qq-call/native")
 FRAME = 640  # 20 ms, signed 16-bit mono at 16 kHz
 
 
@@ -104,7 +104,7 @@ async def device(record):
     spawn = asyncio.create_task(asyncio.create_subprocess_exec(
         str(BASE / "bin" / cmd), "-d", "koishi_rtc_qq_" + dev,
         "--rate=" + str(rate), "--channels=1", "--format=s16le", "--raw",
-        *timing, "--client-name=AliceCall", env=env,
+        *timing, "--client-name=QQCall", env=env,
         stdin=null if record else pipe, stdout=pipe if record else null, stderr=null if record else pipe))
     try:
         proc = await asyncio.shield(spawn)

@@ -899,7 +899,7 @@ export function createController({ session, core, selfInfo, mediaEnabled = false
     const { selfUid: uid, selfId: uin } = identity();
     // GUI uses the QQ user-data root, not the per-account subdirectory.
     // NapCat core.dataPath follows the actual (possibly isolated) native root.
-    const dataPath = '/tmp/alice'; // The AV host has a separate tmpfs, no access to the QQ profile.
+    const dataPath = '/tmp/qq-call'; // The AV host has a separate tmpfs, no access to the QQ profile.
     if (!uid || !uin || typeof dataPath !== 'string' || !dataPath) throw new Error('QQ identity or user-data root unavailable');
     if (loginInFlight) return;
     if (state.loginPosted) return;

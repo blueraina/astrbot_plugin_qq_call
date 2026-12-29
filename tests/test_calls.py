@@ -2,11 +2,11 @@ import asyncio
 import unittest
 from unittest.mock import Mock, AsyncMock, patch
 from types import SimpleNamespace as N
-from astrbot_plugin_alice_call import audio
-from astrbot_plugin_alice_call.bridge import Phone, permitted, private_ok
-from astrbot_plugin_alice_call.speech import Scope
-from astrbot_plugin_alice_call.dialog import Dialog
-from astrbot_plugin_alice_call.main import DuringCall, AliceCall
+from astrbot_plugin_qq_call import audio
+from astrbot_plugin_qq_call.bridge import Phone, permitted, private_ok
+from astrbot_plugin_qq_call.speech import Scope
+from astrbot_plugin_qq_call.dialog import Dialog
+from astrbot_plugin_qq_call.main import DuringCall, QQCall
 from astrbot.api.message_components import Plain
 
 owner="123456"
@@ -49,20 +49,20 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(permitted(g|x,scope))
     def test_filter(self):
         scope=Scope("default",bot,owner,group)
-        with patch("astrbot_plugin_alice_call.main.ACTIVE",N(active_here=scope.matches,bot=bot)):
+        with patch("astrbot_plugin_qq_call.main.ACTIVE",N(active_here=scope.matches,bot=bot)):
             f=DuringCall(False)
             self.assertTrue(f.filter(ev(room=group),{}))
             for x in (ev(),ev(room=group,text="/语音 列表"),ev(room=group,text="/电话 挂断"),ev("54322",group)):
                 self.assertFalse(f.filter(x,{}))
     async def test_owner_only_commands(self):
-        app=object.__new__(AliceCall)
+        app=object.__new__(QQCall)
         app.phone=N(**cfg)
         app.handle=AsyncMock(return_value="ok")
         self.assertEqual([v async for v in app.command(ev("90000",group,"/电话 加入"))],[])
         app.handle.assert_not_called()
         self.assertEqual([v async for v in app.command(ev(owner,group,"/电话 加入"))],["ok"])
     async def test_one_accept(self):
-        with patch("astrbot_plugin_alice_call.bridge.Bridge"),patch("astrbot_plugin_alice_call.bridge.Speech") as cls:
+        with patch("astrbot_plugin_qq_call.bridge.Bridge"),patch("astrbot_plugin_qq_call.bridge.Speech") as cls:
             p=Phone(None,cfg,None,Mock())
             p.check=AsyncMock(return_value=True)
             p.online=True
@@ -71,6 +71,18 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             for _ in range(4):await p.tick()
             self.assertEqual(sum(x.args[0]=="calls/accept" for x in p.bridge.request.await_args_list),1)
             self.assertIsNone(p.current)
+    async def test_group_greeting(self):
+        dialog = Dialog(N(scope=Scope("default", bot, owner, group)), cfg, Mock())
+        greeted = asyncio.Event()
+        dialog.capture = greeted.wait
+        dialog.process = greeted.wait
+        async def receive(items, epoch):
+            self.assertEqual(items, [("hello", "大家好，我加入语音了。这次通话会使用云端语音识别。")])
+            greeted.set()
+        dialog.respond = receive
+        await asyncio.wait_for(dialog.run(), 2)
+        self.assertTrue(greeted.is_set())
+
     async def test_interrupt(self):
         entered=asyncio.Event()
         stopped=asyncio.Event()
@@ -119,7 +131,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         p.cancel()
         await asyncio.gather(p,return_exceptions=True)
     async def test_pulse(self):
-        if "/tmp/alice-audio-check." not in str(audio.SOCKET) or not audio.ready():self.skipTest("no isolated bus")
+        if "/tmp/qq-call-audio-check." not in str(audio.SOCKET) or not audio.ready():self.skipTest("no isolated bus")
         async with audio.device(True) as rec:
             await asyncio.wait_for(rec.stdout.readexactly(640),4)
             play=asyncio.create_task(audio.play(bytes(48000*4)))
@@ -129,7 +141,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await asyncio.wait_for(play,.4)
     async def test_real_late_stats(self):
-        if "/tmp/alice-audio-check." not in str(audio.SOCKET) or not audio.ready():
+        if "/tmp/qq-call-audio-check." not in str(audio.SOCKET) or not audio.ready():
             self.skipTest("no isolated test bus")
         stats=audio.Stats()
         async def slow():
@@ -143,7 +155,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(stats.worst_late_ms,300)
         self.assertEqual(stats.streams,1)
     async def test_real_cancel_awaiting_audio(self):
-        if "/tmp/alice-audio-check." not in str(audio.SOCKET) or not audio.ready():
+        if "/tmp/qq-call-audio-check." not in str(audio.SOCKET) or not audio.ready():
             self.skipTest("no isolated test bus")
         entered=asyncio.Event()
         async def slow():

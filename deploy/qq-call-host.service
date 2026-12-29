@@ -1,0 +1,17 @@
+[Unit]
+Description=Dedicated QQ call audio processor
+Requires=docker.service qq-call-pulse.service
+After=docker.service qq-call-pulse.service
+PartOf=qq-call-pulse.service
+StartLimitIntervalSec=180
+StartLimitBurst=6
+[Service]
+ExecStart=/opt/qq-call/host.sh
+ExecStop=-/usr/bin/docker stop -t 5 qq-call-media
+Restart=always
+RestartSec=8
+TimeoutStopSec=15
+StandardOutput=null
+StandardError=journal
+[Install]
+WantedBy=multi-user.target

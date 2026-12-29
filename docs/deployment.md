@@ -6,18 +6,27 @@ AstrBot 端负责命令鉴权、音色选择、识别、对话和配音。NapCat
 
 仓库中的部署文件是已有安装的参考模板。准备全新主机还需要兼容的 QQ 客户端、系统库、PulseAudio 工具、媒体进程启动入口和 NapCat 的本地插件加载配置。不要直接在生产机上批量执行脚本。
 
+## 从 v1.0.2 迁移
+
+v1.1.0 的插件 ID 为 `astrbot_plugin_qq_call`。保留旧版备份，在通话结束后停用旧插件和旧媒体服务。请勿同时启用两个监听器。
+
+1. 备份旧插件配置和数据目录。在新插件中恢复模型、音色和超时设置，将原数据目录的内容原样复制到 `data/plugin_data/astrbot_plugin_qq_call/`，保留文件权限和每个会话的音色偏好。确认 `bridge/accounts.json` 和 `bridge/control.token` 只对所需进程可读。
+2. 同步更新 NapCat 端的通话桥及挂载。模板使用宿主机的 `/opt/napcat-astrbot/logs/.qq-call/`，对应容器内的 `/app/napcat/logs/.qq-call/`。预先创建可写目录，由通话桥生成 `control.sock`，不要复制旧套接字。
+3. 对照 `deploy/` 更新媒体服务和虚拟声卡。模板使用 `/opt/qq-call/`、`/run/qq-call/native` 和容器名 `qq-call-media`。同步检查 `qq-call-pulse.service`、`qq-call-host.service` 和 `qq-call-net.timer` 所用路径。
+4. 启用新版本后，用绑定账号检查 `/电话 状态`、私聊和群聊音色，再测试接听及挂断。若验证失败，先停用新组件，再按备份恢复配套的旧插件、通话桥、媒体服务和配置。
+
 ## 本地配置检查
 
 1. 确认两个插件依赖已启用，安装包位于 `dist/`。配音渠道和模型 ID 必须匹配当前实例。
 2. 在电话插件数据目录的 `bridge/` 下单独准备 `accounts.json`，使用字符串字段 `owner`、`bot`、`platform` 分别标识允许来电的用户、接听账号和平台实例。此文件由部署者设置，不能通过 QQ 命令修改。
 3. 通话桥和媒体进程各自读取同一份本地随机凭据的受限副本。确认插件侧的 `control.token`、桥接配置中的 `tokenFile` 以及媒体进程的凭据相匹配。不要将凭据写进仓库、镜像、日志或公开端点。
-4. 核对 `bridge/napcat-plugin/index.mjs` 与 `astrbot_plugin_alice_call/bridge.py` 的 socket 路径映射。容器中仅通信目录需要写入权限，账号和令牌目录保持只读。媒体进程和 NapCat 共享网络命名空间，服务接口仅绑定回环地址。
+4. 核对 `bridge/napcat-plugin/index.mjs` 与 `astrbot_plugin_qq_call/bridge.py` 的 socket 路径映射。容器中仅通信目录需要写入权限，账号和令牌目录保持只读。媒体进程和 NapCat 共享网络命名空间，服务接口仅绑定回环地址。
 5. 对照 `deploy/audio.pa` 检查虚拟麦克风和扬声器的方向。检查 `deploy/host.sh`、systemd 单元和 `audio.py` 内的工具路径。媒体进程所需的本机动态库、QQ 客户端及编译产物需自行准备。
 6. 在隔离副本中先验证插件加载、账号校验、音频方向和回滚。确认没有进行中的通话后再单独重载电话插件。更换 NapCat 版本或容器时需要重新核对启动入口。
 
 ## 排查顺序
 
 - 先检查 QQ 在线状态和 OneBot 连接，再用 `/电话 状态` 查看桥接与音色状态。仅在本群近期收到有效语音房间通知时允许加入。邀请本身不会触发自动加入。
-- `[alice_call] tts` 记录主备用渠道类型、合成结果与耗时。`pitch_drop` 表示同一音色较此前大幅降调，`clipping` 表示严重削波。这些指标只针对合成端。
-- `[alice_call] audio` 汇总播放缓冲耗尽、段落迟到、打断和识别失败次数。它们无法反映用户设备端的网络或耳机状态。
+- `[qq_call] tts` 记录主备用渠道类型、合成结果与耗时。`pitch_drop` 表示同一音色较此前大幅降调，`clipping` 表示严重削波。这些指标只针对合成端。
+- `[qq_call] audio` 汇总播放缓冲耗尽、段落迟到、打断和识别失败次数。它们无法反映用户设备端的网络或耳机状态。
 - 不要把日志全文、真实群号、录音或访问凭据贴进 issue。用模拟数据和去标识化的错误类型复现故障。

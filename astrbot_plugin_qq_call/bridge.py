@@ -21,7 +21,7 @@ class Bridge:
         if len(token) < 32:
             raise RuntimeError("missing control token")
         self.client = httpx.AsyncClient(
-            transport=httpx.AsyncHTTPTransport(uds="/opt/napcat-astrbot/logs/.alice-call/control.sock"),
+            transport=httpx.AsyncHTTPTransport(uds="/opt/napcat-astrbot/logs/.qq-call/control.sock"),
             base_url="http://localhost/v1/", timeout=4.5, trust_env=False,
             headers={"Authorization": "Bearer " + token})
 
@@ -68,7 +68,7 @@ class Phone:
 
     def report(self, stage, error):
         self.last_error = stage
-        self.log.warning("[alice_call] %s (%s)", stage, type(error).__name__)
+        self.log.warning("[qq_call] %s (%s)", stage, type(error).__name__)
 
     async def check(self):
         caps = await self.bridge.request("capabilities")
@@ -78,7 +78,7 @@ class Phone:
               all(support.get(op, {}).get("status") == "supported" for op in
                   ("private.accept", "private.hangup", "group.leave")))
         if bool(ok) != self.online:
-            self.log.info("[alice_call] bridge ready=%s", bool(ok))
+            self.log.info("[qq_call] bridge ready=%s", bool(ok))
         if ok and not self.online:
             self.last_error = ""
         self.online = bool(ok)
@@ -108,7 +108,7 @@ class Phone:
         self.speech = speech
         self.since = time.monotonic()
         self.last_error = ""
-        self.log.info("[alice_call] %s requested", "join" if scope.group else "accept")
+        self.log.info("[qq_call] %s requested", "join" if scope.group else "accept")
 
     async def stop(self, leave):
         key, speech, worker = self.current, self.speech, self.worker
@@ -120,14 +120,14 @@ class Phone:
             if dialog:
                 m = dialog.stats
                 self.log.info(
-                    "[alice_call] audio streams=%d segments=%d underruns=%d "
+                    "[qq_call] audio streams=%d segments=%d underruns=%d "
                     "late_segments=%d max_late_ms=%d voice_interrupts=%d "
                     "short_bursts=%d stt_errors=%d tts_fallbacks=%d tts_anomalies=%d tts_errors=%d",
                     m.streams, m.segments, m.underruns, m.late_segments,
                     m.worst_late_ms, m.interruptions, dialog.vad.short_bursts,
                     m.recognition_errors, speech.fallbacks, speech.rejections, speech.failures)
         if key:
-            self.log.info("[alice_call] local audio stopped")
+            self.log.info("[qq_call] local audio stopped")
             if leave:
                 await self.bridge.request("groups/leave" if speech.scope.group else "calls/hangup",
                                           callId=key)
@@ -147,7 +147,7 @@ class Phone:
                 if not self.dialog:
                     self.dialog = Dialog(self.speech, self.cfg, self.report)
                     self.worker = asyncio.create_task(self.dialog.run())
-                    self.log.info("[alice_call] connected, duplex active")
+                    self.log.info("[qq_call] connected, duplex active")
                 elif self.worker.done():
                     if not self.worker.cancelled() and self.worker.exception():
                         self.report("本地音频", self.worker.exception())
@@ -163,7 +163,7 @@ class Phone:
             probe = Speech(self.ctx, self.cfg, self.directory, Scope(self.platform, self.bot, self.owner))
             async with asyncio.timeout(8):
                 await probe.prepare()
-            self.log.info("[alice_call] private speech ready, models=%d fallback_voice=%s primary_s=%d backup_s=%d",
+            self.log.info("[qq_call] private speech ready, models=%d fallback_voice=%s primary_s=%d backup_s=%d",
                           len(probe.models), probe.degraded, probe.timeout, probe.secondary_timeout)
             del probe
         except Exception as exc:

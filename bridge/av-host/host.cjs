@@ -408,7 +408,7 @@ try {
   if (nativeProfile?.platform === 'linux') ALLOWED_COMMANDS.add(57);
   if (nativeProfile?.privateScreen) ALLOWED_COMMANDS.add(43);
 } catch { /* Unknown profiles keep the upstream-only command/observation boundary. */ }
-// Alice, audio only. Keep the distributed native library unchanged.
+// QQ calls use audio only. Keep the distributed native library unchanged.
 if (nativeProfile && process.platform === 'darwin') {
   const { createMacAudioRouter } = require('../macos/audio-route.cjs');
   audioRouter = createMacAudioRouter({ send: (command, params) => postInternal(command, nextInternalId--, params),

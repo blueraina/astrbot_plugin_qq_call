@@ -10,7 +10,7 @@ from .audio import decode_voice, encode_clip
 from .quality import AbnormalAudio, ToneGuard, measure
 
 RULES = """
-你正在以 Alice 的身份接听实时 QQ 语音。像朋友打电话那样说话，直接接着刚才的话聊。
+你正在参加实时 QQ 语音通话。沿用当前会话的人格设定，未设定名字时不要自行取名。像朋友打电话那样说话，直接接着刚才的话聊。
 文字和声音来自同一场通话。对方能随时打断你，优先回应最新的更正。不要复述转写或消息标签。
 第一句尽量短并用句号收尾。一次只说一个重点，通常一两句，问问题时给对方留出说话的机会。可以自然接话、偶尔追问或停顿，
 不要每次都提问。对方还没说完、在自言自语、说等一下、只听到背景声、群友在互相聊天时，
@@ -80,7 +80,7 @@ class Voices:
 
     async def synth(self, binding, text, timeout=12):
         channel, voice = binding
-        with tempfile.TemporaryDirectory(prefix="alice-speech-", dir="/dev/shm") as folder:
+        with tempfile.TemporaryDirectory(prefix="qq-call-speech-", dir="/dev/shm") as folder:
             path = Path(folder) / "voice.wav"
             opts = dict(language="auto", timeout_seconds=timeout)
             if channel.provider is None:
@@ -243,7 +243,7 @@ class Speech:
 
     def note(self, route, kind, result, started):
         if self.report:
-            self.report("[alice_call] tts route=%s kind=%s result=%s ms=%d",
+            self.report("[qq_call] tts route=%s kind=%s result=%s ms=%d",
                         route, kind, result, int(1000*(time.monotonic()-started)))
 
     async def speak(self, text):

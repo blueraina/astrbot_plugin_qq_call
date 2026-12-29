@@ -249,7 +249,7 @@ class Dialog:
                 group.create_task(self.process())
                 await asyncio.sleep(.25)
                 if self.generation == 0 and not self.closed:
-                    greeting = ("大家好，我是爱丽丝，通话会用云端语音识别。"
+                    greeting = ("大家好，我加入语音了。这次通话会使用云端语音识别。"
                                 if self.speech.scope.group else "喂，我在，听得见吗？")
                     self.job = self.spawn(self.respond([("hello", greeting)], 0))
         finally:

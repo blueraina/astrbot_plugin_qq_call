@@ -5,7 +5,7 @@ import { createController } from './controller.mjs';
 import { createHostTransport, createHttpServer, loadToken, parseSettings } from './http.mjs';
 import fs from 'node:fs';
 let local;
-const socketFile = '/app/napcat/logs/.alice-call/control.sock';
+const socketFile = '/app/napcat/logs/.qq-call/control.sock';
 
 let controller = null, server = null, settings = null, restoreMentionDisplayNames = null;
 export async function plugin_init(ctx) {

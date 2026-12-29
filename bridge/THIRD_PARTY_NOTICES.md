@@ -3,7 +3,7 @@
 The QQ AVSDK host and control integration is based in part on
 [ClaudiaGardner/maibot-qq-voice-call](https://github.com/ClaudiaGardner/maibot-qq-voice-call),
 licensed under GPL-3.0-only. Attribution and retained notices are in
-[bridge/qq/ATTRIBUTION.md](bridge/qq/ATTRIBUTION.md). This project is distributed
+[ATTRIBUTION.md](ATTRIBUTION.md). This project is distributed
 under GPL-3.0-only; see LICENSE.
 
 QQ, its AVSDK and Tencent client binaries are proprietary and are **not**

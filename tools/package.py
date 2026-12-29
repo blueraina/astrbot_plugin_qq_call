@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "astrbot_plugin_alice_call"
+NAME = "astrbot_plugin_qq_call"
 FILES = ("_conf_schema.json", "audio.py", "bridge.py", "dialog.py", "main.py",
          "metadata.yaml", "quality.py", "speech.py")
 

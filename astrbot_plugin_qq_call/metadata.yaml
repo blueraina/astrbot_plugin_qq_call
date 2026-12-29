@@ -1,0 +1,7 @@
+name: astrbot_plugin_qq_call
+display_name: QQ 语音通话
+desc: 自动接听指定好友的来电，支持加入群语音、随时打断、通话中打字和按会话选择音色。
+version: v1.1.0
+author: 蓝语
+support_platforms:
+  - aiocqhttp

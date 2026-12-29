@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-work=$(mktemp -d /tmp/alice-bridge.XXXXXXXX)
+work=$(mktemp -d /tmp/qq-call-bridge.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
 cp -R napcat-plugin "$work/"
 cp tests/smoke.mjs "$work/"
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 folder=Path(sys.argv[1])
 p=folder/"napcat-plugin/index.mjs"
-p.write_text(p.read_text().replace("/app/napcat/logs/.alice-call/control.sock",str(folder/"control.sock")))
+p.write_text(p.read_text().replace("/app/napcat/logs/.qq-call/control.sock",str(folder/"control.sock")))
 p=folder/"napcat-plugin/controller.mjs"
 p.write_text(p.read_text().replace("platform = process.platform, arch = process.arch","platform = 'linux', arch = 'x64'"))
 PY

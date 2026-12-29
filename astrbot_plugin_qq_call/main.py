@@ -11,9 +11,9 @@ from astrbot.api.star import Context, Star, StarTools, register
 from .bridge import Phone, BridgeError
 from .speech import Scope, Voices, seconds
 
-NAME = "astrbot_plugin_alice_call"
+NAME = "astrbot_plugin_qq_call"
 ACTIVE = None
-HELP = ("📞 Alice 电话\n直接给我打 QQ 语音电话即可。\n"
+HELP = ("📞 QQ 语音通话\n直接给我打 QQ 语音电话即可。\n"
         "群里先发起语音，再发 /电话 加入\n"
         "/电话 挂断 · /电话 状态\n"
         "/语音 列表 · /电话 音色 3 · /电话 音色 默认\n"
@@ -36,8 +36,8 @@ class DuringCall(filter.CustomFilter):
                     not re.match(r"^电话(\s|$)", event.get_message_str().strip()))
 
 
-@register(NAME, "蓝语", "Alice QQ 私人来电、群通话与通话中打字", "1.0.2")
-class AliceCall(Star):
+@register(NAME, "蓝语", "QQ 语音通话，支持好友来电、群语音和通话中打字", "1.1.0")
+class QQCall(Star):
     def __init__(self, context: Context, config: dict):
         super().__init__(context)
         self.cfg = dict(config)
@@ -49,7 +49,7 @@ class AliceCall(Star):
         global ACTIVE
         pin = self.data / "bridge" / "accounts.json"
         if not pin.is_file():
-            logger.warning("[alice_call] 未配置本机通话桥，保持关闭")
+            logger.warning("[qq_call] 未配置本机通话桥，保持关闭")
             return
         accounts = json.loads(pin.read_text())
         for k in ("owner", "bot", "platform"):

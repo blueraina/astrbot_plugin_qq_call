@@ -4,8 +4,8 @@ from unittest.mock import patch, Mock, AsyncMock
 import asyncio
 import math
 import struct
-from astrbot_plugin_alice_call.speech import Speech,seconds
-from astrbot_plugin_alice_call.quality import ToneGuard,AbnormalAudio,measure
+from astrbot_plugin_qq_call.speech import Speech,seconds
+from astrbot_plugin_qq_call.quality import ToneGuard,AbnormalAudio,measure
 
 def tone(hz):
     return b"".join(struct.pack("<h",int(8200*math.sin(2*math.pi*hz*i/24000)))
@@ -30,7 +30,7 @@ class Voices(unittest.IsolatedAsyncioTestCase):
         c=dict(model="a",fallback="",stt="a",default_tts="mimo_tts",
                tone_guard=False,tts_timeout_seconds=18,backup_timeout_seconds=6)
         c.update(kw)
-        with patch("astrbot_plugin_alice_call.speech.Voices") as factory:
+        with patch("astrbot_plugin_qq_call.speech.Voices") as factory:
             s=Speech(Mock(),c,None,Mock())
         s.binding=(N(id="fish",kind="fish"),"selected")
         s.voices.default=AsyncMock(return_value=(N(
@@ -38,6 +38,26 @@ class Voices(unittest.IsolatedAsyncioTestCase):
             voices=[("冰糖",None),("茉莉",None)]),"mimo_default"))
         s.report=Mock()
         return s
+    async def test_call_persona_follows_conversation(self):
+        speech = self.new()
+        speech.scope = N(unified_msg_origin="default:GroupMessage:12345", group="12345")
+        speech.preferred = AsyncMock(return_value=speech.binding)
+        manager = speech.context.conversation_manager
+        manager.get_curr_conversation_id = AsyncMock(return_value="current")
+        manager.get_conversation = AsyncMock(return_value=N(persona_id="reader"))
+        resolve = AsyncMock(return_value=(None, {"prompt": "你是小书。"}, None, None))
+        speech.context.persona_manager.resolve_selected_persona = resolve
+        await speech.prepare()
+        self.assertEqual(resolve.await_args.kwargs["conversation_persona_id"], "reader")
+        self.assertTrue(speech.prompt.startswith("你是小书。"))
+        self.assertIn("群通话是混音", speech.prompt)
+        resolve.return_value = (None, None, None, None)
+        speech.scope = N(unified_msg_origin="default:FriendMessage:123456", group="")
+        await speech.prepare()
+        self.assertNotIn("小书", speech.prompt)
+        self.assertNotIn("群通话是混音", speech.prompt)
+        self.assertIn("未设定名字时不要自行取名", speech.prompt)
+
     async def test_single_reply(self):
         s=self.new(backup_voice="茉莉")
         orig=s.binding
@@ -78,7 +98,7 @@ class Voices(unittest.IsolatedAsyncioTestCase):
         s.voices.synth=AsyncMock(side_effect=TimeoutError())
         with self.assertRaises(TimeoutError):await s.ack()
         s.voices.default.assert_not_awaited()
-        from astrbot_plugin_alice_call.dialog import Dialog
+        from astrbot_plugin_qq_call.dialog import Dialog
         d=Dialog(s,dict(threshold=230,pause_ms=340),Mock())
         d.cue=b"old"
         d.change_voice((N(id="new"),"new"))
